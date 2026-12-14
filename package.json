@@ -10,7 +10,8 @@
     "typecheck": "tsc -b --noEmit",
     "lint": "eslint src --ext .ts,.tsx",
     "mock": "node mock/server.mjs",
-    "dev:mock": "vite --mode mock"
+    "dev:mock": "vite --mode mock",
+    "dev:demo": "vite --mode demo"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.59.0",

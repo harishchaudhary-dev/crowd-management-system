@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { getSocket } from '@/lib/socket';
 import { SOCKET_EVENTS } from '@/config/endpoints';
+import { env } from '@/config/env';
+import { startDemoFeed } from '@/lib/demo';
 import { num, pick } from '@/utils/normalize';
 import type { AlertEvent } from './types';
 
@@ -34,6 +36,11 @@ export function useRealtime() {
           ...prev,
         ].slice(0, MAX_ALERTS),
       );
+
+    if (env.demo) {
+      setConnected(true);
+      return startDemoFeed((n) => onOccupancy(n), onAlert);
+    }
 
     socket.on('connect', onConnect);
     socket.on('disconnect', onDisconnect);

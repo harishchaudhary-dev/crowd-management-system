@@ -1,11 +1,13 @@
 import axios, { AxiosError } from 'axios';
 import { env } from '@/config/env';
 import { tokenStorage, UNAUTHORIZED_EVENT } from './tokenStorage';
+import { demoAdapter } from './demo';
 
 export const http = axios.create({
   baseURL: env.apiBaseUrl,
   timeout: 15000,
   headers: { 'Content-Type': 'application/json' },
+  ...(env.demo ? { adapter: demoAdapter } : {}),
 });
 
 http.interceptors.request.use((config) => {
