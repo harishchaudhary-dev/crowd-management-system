@@ -11,6 +11,9 @@ API and a Socket.IO feed.
 | Screen | What it does |
 |---|---|
 | **Login** | Email / login ID and password (masked, with visibility toggle). Inline error on failure, redirect to dashboard on success. |
+
+Log in with any email and password, for example test@test.com and 123456
+
 | **Overview dashboard** | Live occupancy, today's footfall and average dwell time, each compared with the same window yesterday. Occupancy timeline, male/female timeline, gender-split donut, live alert feed. |
 | **Crowd Entries** | Paginated visit-level records: visitor, gender, entry time, exit time, dwell time. Visitors still on site are flagged "Inside". |
 
