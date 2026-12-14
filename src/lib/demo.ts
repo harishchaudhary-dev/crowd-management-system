@@ -13,10 +13,11 @@ const ENTRIES = Array.from({ length: 87 }, (_, i) => {
   const dwell = 5 + ((i * 7) % 40);
   return {
     id: String(i + 1),
-    name: `${NAMES[i % NAMES.length]} ${i + 1}`,
+    personName: `${NAMES[i % NAMES.length]} ${i + 1}`,
+    zoneName: ['Lobby', 'Food Court', 'Gate A'][i % 3],
     gender: i % 2 ? 'Female' : 'Male',
-    entryTime: new Date(exit - dwell * 60_000).toISOString(),
-    exitTime: i === 0 || i === 3 ? null : new Date(exit).toISOString(),
+    entryUtc: new Date(exit - dwell * 60_000).toISOString(),
+    exitUtc: i === 0 || i === 3 ? null : new Date(exit).toISOString(),
     dwellMinutes: dwell,
   };
 });
@@ -35,6 +36,7 @@ function route(path: string, body: any): { status: number; data: unknown } {
       ? { status: 200, data: { token: `demo-${Date.now()}` } }
       : { status: 400, data: { message: 'Email and password are required' } };
   }
+  if (path.endsWith('/sites')) return { status: 200, data: [{ siteId: 'demo-site-1', name: 'Dubai Mall', city: 'Dubai', country: 'UAE', timezone: 'Asia/Dubai' }, { siteId: 'demo-site-2', name: 'San Francisco Airport', city: 'San Francisco', country: 'USA', timezone: 'America/Los_Angeles' }] };
   if (path.includes('/analytics/footfall')) return { status: 200, data: { footfall: 1840 } };
   if (path.includes('/analytics/dwell')) return { status: 200, data: { avgDwellMinutes: 17.5 } };
   if (path.includes('/analytics/occupancy')) return { status: 200, data: { data: hourly(body, (t) => ({ count: wave(t, 120, 80) })) } };
@@ -42,10 +44,10 @@ function route(path: string, body: any): { status: number; data: unknown } {
     return { status: 200, data: { data: hourly(body, (t) => ({ male: wave(t, 60, 30), female: wave(t, 50, 25) })) } };
   }
   if (path.includes('/analytics/entry-exit')) {
-    const page = Number(body?.page ?? 1);
+    const page = Number(body?.pageNumber ?? 1);
     const size = Number(body?.pageSize ?? 10);
     const start = Math.max(0, (page - 1) * size);
-    return { status: 200, data: { records: ENTRIES.slice(start, start + size), total: ENTRIES.length, totalPages: Math.ceil(ENTRIES.length / size) } };
+    return { status: 200, data: { records: ENTRIES.slice(start, start + size), totalRecords: ENTRIES.length, totalPages: Math.ceil(ENTRIES.length / size) } };
   }
   return { status: 404, data: { message: 'Not found' } };
 }

@@ -36,6 +36,7 @@ const range = (b) => {
 };
 const wave = (t, base, amp) => Math.round(base + amp * Math.sin(t / HOUR / 3));
 
+api.get('/sites', (req, res) => res.json([{ siteId: 'mock-site-1', name: 'Dubai Mall', city: 'Dubai', country: 'UAE', timezone: 'Asia/Dubai' }]));
 api.post('/analytics/footfall', (req, res) => res.json({ footfall: 1840 }));
 api.post('/analytics/dwell', (req, res) => res.json({ avgDwellMinutes: 17.5 }));
 api.post('/analytics/occupancy', (req, res) => {
@@ -61,12 +62,12 @@ const ALL = Array.from({ length: 87 }, (_, i) => {
   };
 });
 api.post('/analytics/entry-exit', (req, res) => {
-  const page = Number(req.body?.page ?? 1);
+  const page = Number(req.body?.pageNumber ?? 1);
   const pageSize = Number(req.body?.pageSize ?? 10);
   const start = Math.max(0, (page - 1) * pageSize);
   res.json({
     records: ALL.slice(start, start + pageSize),
-    total: ALL.length,
+    totalRecords: ALL.length,
     totalPages: Math.ceil(ALL.length / pageSize),
   });
 });

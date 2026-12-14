@@ -31,15 +31,15 @@ cp .env.example .env          # Windows PowerShell: Copy-Item .env.example .env
 npm run dev                   # http://localhost:5173
 ```
 
-### Sign-in
+### Sign-in (staging test accounts)
 
-| Field | Value |
+| Login ID | Password |
 |---|---|
-| Login ID | `1g55oxi3sz@lnovic.com` |
-| Password | `<provided separately>` |
+| `test@test.com` | `1234567890` |
+| `dummy@example.com` | `1234567890` |
 
-The password is deliberately not stored in this repository. Credentials in source control are a security risk,
-even for test accounts. Request it from the backend team, or share it with reviewers over a private channel.
+These are shared staging test accounts supplied with the assessment brief. API docs (Swagger):
+https://hiring-dev.internal.kloudspot.com/api-docs/
 
 ### Running without backend access (mock mode)
 
@@ -113,6 +113,7 @@ Key decisions:
 | Purpose | Method and path |
 |---|---|
 | Authenticate | `POST /auth/login` |
+| Sites | `GET /sites` |
 | Average dwell time | `POST /analytics/dwell` |
 | Today's footfall | `POST /analytics/footfall` |
 | Occupancy time series | `POST /analytics/occupancy` |
@@ -121,10 +122,11 @@ Key decisions:
 
 Socket.IO events: `live_occupancy` (count per zone or floor) and `alert` (action, zone, site, severity).
 
-> **Note:** The Swagger documentation is the authoritative contract. Request payloads and response field names
-> here are based on assumptions and are isolated in `features/dashboard/api/analyticsApi.ts`,
-> `features/entries/api/entriesApi.ts` and `config/endpoints.ts`. If Swagger differs, adjust those files.
-> Mappers accept several common field-name variants to reduce breakage.
+> **Swagger is the source of truth.** Every analytics endpoint requires a `siteId`. The app loads the site list
+> from `GET /sites` after login and exposes a site selector in the top bar; the choice is remembered in
+> `localStorage`. Entries are paginated with a 1-based `pageNumber` and return `totalRecords`. Timestamps are UTC
+> epoch milliseconds. Mappers live in `features/dashboard/api/analyticsApi.ts` and
+> `features/entries/api/entriesApi.ts`.
 
 ## Security
 
@@ -145,7 +147,7 @@ GitHub Pages or Firebase Hosting.
 
 ## Known limitations
 
-- Response shapes follow the assumptions above until verified against Swagger.
+- The backend's live simulation must be running (`GET /sim/start`, authenticated) for non-zero data and live Socket.IO events. Entry records do not include a gender field in Swagger, so the Gender column shows "—" unless the API returns one.
 - Layout targets standard desktop viewports and degrades gracefully on narrower screens.
 - There is no automated test suite yet. Recommended next steps are unit tests for the response mappers and
   integration tests for the auth flow, using Vitest, React Testing Library and MSW.

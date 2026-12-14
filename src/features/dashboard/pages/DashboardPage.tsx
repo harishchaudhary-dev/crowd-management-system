@@ -2,6 +2,7 @@ import { StatCard } from '@/components/ui/StatCard';
 import { ChartSkeleton, Empty, ErrorMessage } from '@/components/ui/States';
 import { formatDwell, formatNumber } from '@/utils/format';
 import { percentChange } from '@/utils/dates';
+import { useSite } from '@/features/sites/SiteContext';
 import { useDashboardData } from '../hooks/useDashboardData';
 import { OccupancyChart } from '../components/OccupancyChart';
 import { DemographicsChart } from '../components/DemographicsChart';
@@ -10,7 +11,8 @@ import { useRealtime } from '@/features/realtime/useRealtime';
 import { AlertsPanel } from '@/features/realtime/AlertsPanel';
 
 export default function DashboardPage() {
-  const { footfall, footfallPrev, dwell, dwellPrev, occupancy, demographics } = useDashboardData();
+  const { siteId } = useSite();
+  const { footfall, footfallPrev, dwell, dwellPrev, occupancy, demographics } = useDashboardData(siteId);
   const { liveOccupancy, alerts, connected } = useRealtime();
 
   // Fall back to latest timeseries value until a socket update arrives.

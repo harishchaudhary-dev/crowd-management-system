@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSite } from '@/features/sites/SiteContext';
 import { useEntries } from '../hooks/useEntries';
 import { Pagination } from '@/components/ui/Pagination';
 import { Empty, ErrorMessage, Skeleton } from '@/components/ui/States';
@@ -9,7 +10,8 @@ const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2)
 
 export default function EntriesPage() {
   const [page, setPage] = useState(1);
-  const { data, isLoading, isError, isFetching, refetch } = useEntries(page, PAGE_SIZE);
+  const { siteId, isError: sitesError, refetch: refetchSites } = useSite();
+  const { data, isLoading, isError, isFetching, refetch } = useEntries(siteId, page, PAGE_SIZE);
 
   return (
     <>
@@ -22,7 +24,9 @@ export default function EntriesPage() {
       </header>
 
       <section className="card card--flush">
-        {isError ? (
+        {sitesError ? (
+          <ErrorMessage text="Could not load sites." onRetry={refetchSites} />
+        ) : isError ? (
           <ErrorMessage onRetry={() => refetch()} />
         ) : !isLoading && !data?.records.length ? (
           <Empty text="No entries found." />
@@ -31,12 +35,12 @@ export default function EntriesPage() {
             <div className="table-wrap">
               <table className="table">
                 <thead>
-                  <tr><th>Visitor</th><th>Gender</th><th>Entry time</th><th>Exit time</th><th>Dwell time</th></tr>
+                  <tr><th>Visitor</th><th>Zone</th><th>Gender</th><th>Entry time</th><th>Exit time</th><th>Dwell time</th></tr>
                 </thead>
                 <tbody>
                   {isLoading
                     ? Array.from({ length: PAGE_SIZE }, (_, i) => (
-                        <tr key={i}>{Array.from({ length: 5 }, (_, j) => <td key={j}><Skeleton height={14} width={j === 0 ? '70%' : '55%'} /></td>)}</tr>
+                        <tr key={i}>{Array.from({ length: 6 }, (_, j) => <td key={j}><Skeleton height={14} width={j === 0 ? '70%' : '55%'} /></td>)}</tr>
                       ))
                     : data!.records.map((r) => (
                         <tr key={r.id}>
@@ -46,6 +50,7 @@ export default function EntriesPage() {
                               <span>{r.name}</span>
                             </div>
                           </td>
+                          <td>{r.zone}</td>
                           <td><span className={`chip chip--${r.gender.toLowerCase() === 'female' ? 'female' : r.gender.toLowerCase() === 'male' ? 'male' : 'neutral'}`}>{r.gender}</span></td>
                           <td>{formatDateTime(r.entryTime)}</td>
                           <td>{r.exitTime ? formatDateTime(r.exitTime) : <span className="chip chip--ok"><span className="pulse" />Inside</span>}</td>

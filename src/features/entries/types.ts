@@ -1,6 +1,7 @@
 export interface EntryRecord {
   id: string;
   name: string;
+  zone: string;
   gender: string;
   entryTime: number | null;
   exitTime: number | null;

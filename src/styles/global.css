@@ -168,3 +168,6 @@ button { font: inherit; }
   .sidebar nav { flex-direction: row; } .brand span:not(.brand__logo) { display: none; }
   .nav-btn { width: auto; } .content, .topbar { padding-left: 1rem; padding-right: 1rem; }
 }
+
+.topbar__left { display: flex; align-items: center; gap: 1rem; }
+.select { padding: 0.45rem 0.8rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font-weight: 600; font-size: 0.875rem; cursor: pointer; }
